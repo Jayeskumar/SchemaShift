@@ -27,4 +27,22 @@ function draw(){
 pick.onchange=version.onchange=draw;draw()
 </script>
 
+<h2>When a query silently drops an order</h2>
+<p>A separate local experiment keeps both column names during a migration. The store specifies that both record cents. What if one old amount is missing?</p>
+<label>Migration example<select id="case"><option value="partial">Old amount missing</option><option value="complete">All values present</option><option value="conflict">Amounts disagree</option><option value="unknown_refund">Refund missing</option></select></label>
+<section id="comparison" aria-live="polite"></section>
+<p id="why"></p><small>These results come from the <a href="https://github.com/Jayeskumar/SchemaShift/blob/main/coverage_guard.py">SQLite coverage tests</a>. They are separate from the 24 recorded agent runs.</small>
+<script>
+const cases={"complete": {"tool": "net", "rows": 4, "covered": 4, "raw": 14700, "alternate": 4, "disagreements": 0, "invalid": 0, "decision": "original", "answer": 14700}, "partial": {"tool": "net", "rows": 4, "covered": 3, "raw": 11800, "alternate": 4, "disagreements": 0, "invalid": 0, "decision": "recovered", "answer": 14700}, "conflict": {"tool": "net", "rows": 4, "covered": 3, "raw": 11900, "alternate": 4, "disagreements": 1, "invalid": 0, "decision": "stop", "answer": null}, "unknown_refund": {"tool": "net", "rows": 4, "covered": 3, "raw": 11800, "alternate": 3, "disagreements": 0, "invalid": 0, "decision": "stop", "answer": null}};
+const migration=document.querySelector('#case');
+function explain(){
+ const r=cases[migration.value];
+ const decision=r.decision==='stop'?'<em>Withhold the total</em>':'<b>'+r.answer+' cents</b>';
+ const explanation={partial:'SUM ignores the missing value. A complete replacement column restores the missing 2,900 cents of net revenue.',complete:'Both columns cover all four rows and agree. Keep the original answer.',conflict:'The two prices disagree on a row. Even a complete replacement column cannot resolve that conflict.',unknown_refund:'Neither calculation covers every row. Treating the unknown refund as zero would invent a value.'};
+ document.querySelector('#comparison').innerHTML='<article><h3>Unchecked sum</h3>'+r.raw+' cents<p>'+r.covered+' of '+r.rows+' orders included</p><code>SUM(amount − refund)</code></article><article><h3>Coverage check</h3>'+decision+'<p>Replacement covers '+r.alternate+' of '+r.rows+' orders</p><code>'+r.disagreements+' conflicting rows</code></article>';
+ document.querySelector('#why').textContent=explanation[migration.value];
+}
+migration.onchange=explain;explain();
+</script>
+
 <footer>Built with Codex · <a href="https://github.com/Jayeskumar/SchemaShift#readme">Run locally and inspect the tests</a></footer></main></html>

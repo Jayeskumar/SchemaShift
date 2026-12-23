@@ -13,3 +13,7 @@ For a live run, configure SENTRY_DSN for a personal Python project outside the r
 The six utterances are regression examples, including one used in development. Training examples use related vocabulary. This is a debugging experiment, not a test of broad language understanding. The model only handles the supplied task family and two schema versions.
 
 ![Demonstration of SchemaShift](preview.png)
+
+## A query can succeed and still drop an order
+
+Run `python coverage_guard.py` with Python 3.11 or later. This separate SQLite experiment tests the gross and net tools during a migration. The old and new columns are explicitly defined to represent the same amount in cents. One missing amount silently drops 2,900 cents from net revenue. The guard compares the number of non-null expressions with the row count, checks the overlapping prices for disagreement and only uses a complete replacement. It withholds an answer for inconsistent amounts or insufficient coverage. No hosted service or training is needed. The demo includes all four recorded outcomes. The original 24 agent runs and Sentry trace are unchanged.
